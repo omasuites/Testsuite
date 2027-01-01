@@ -13,6 +13,14 @@ on:
         description: Space-separated suites to run (directories under tests/)
         type: string
         default: smoke
+      cosign_identity_regexp:
+        description: Keyless cosign certificate identity regexp for the signing scenario
+        type: string
+        default: ""
+      cosign_oidc_issuer:
+        description: Keyless cosign OIDC issuer
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -31,6 +39,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf openssh-client just
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Enable KVM
         run: |
@@ -51,6 +61,8 @@ jobs:
       - name: Run suites
         env:
           SUITES: ${{ inputs.suites }}
+          TESTSUITE_COSIGN_IDENTITY_REGEXP: ${{ inputs.cosign_identity_regexp }}
+          TESTSUITE_COSIGN_OIDC_ISSUER: ${{ inputs.cosign_oidc_issuer }}
         run: |
           rc=0
           for suite in $SUITES; do

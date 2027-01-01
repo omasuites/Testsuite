@@ -45,11 +45,9 @@ Feature: Common layer runtime
     When I run "systemctl cat uupd.timer"
     Then the command succeeds
 
-  Scenario: bootc reports the running image
-    When I run "bootc status --format=json"
-    Then the command succeeds
-    And the output is valid JSON
+  Scenario: Running image digest is signed
+    When I resolve the running image digest
+    Then cosign verifies the running image
 
-  # Needs dedicated steps before the @pending tag can be dropped:
-  #   - a second login proves versioned setup hooks ran and user edits are not overwritten
-  #   - cosign verify of the digest reported by bootc status
+  # Still missing: versioned setup hooks ran and user edits are not overwritten.
+  # The hook mechanism is not defined in Common yet, so there is nothing honest to assert.
