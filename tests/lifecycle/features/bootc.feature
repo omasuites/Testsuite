@@ -15,7 +15,7 @@ Feature: bootc lifecycle on composefs
     When I run "bootc upgrade"
     Then the command succeeds
 
-  Scenario: Failed update leaves the booted deployment untouched
+  Scenario: Update check runs without staging
     When I run "bootc upgrade --check"
     Then the command succeeds
 
@@ -27,6 +27,7 @@ Feature: bootc lifecycle on composefs
     When I run "bootc switch --help"
     Then the command succeeds
 
+  # Update-failure handling (a failed update leaves the booted deployment untouched) also needs steps.
   # Needs dedicated steps before the @pending tag can be dropped:
   #   - wait for the deployment to settle before mutating state (settled-deployment barrier)
   #   - capture the active digest, reboot, and assert active == staged (upgrade)
