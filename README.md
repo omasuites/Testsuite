@@ -36,6 +36,11 @@ tests/unit/               pytest tests for the harness itself
 - Missing `TESTSUITE_DISK`/`TESTSUITE_KEY` aborts the run. There is no skip-to-green path.
 - Tags: `@future @pending @hardware_blocked` are excluded and never count as coverage.
   `@quarantine @informational` run, and their failures do not block.
+- Quarantine needs a linked issue and a bounded window (max 30 days). An expired or incomplete
+  quarantine turns the run red:
+  `@quarantine @issue:omasuites/Images/12 @since:2027-01-01 @expires:2027-01-31`
+- The job summary reports quarantine count, oldest age and the slowest scenarios.
+- There are no implicit retries.
 
 ## Dependencies
 

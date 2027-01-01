@@ -1,6 +1,10 @@
 import json
+from datetime import date
 
 from shared import accounting
+
+TODAY = date(2027, 1, 15)
+QUARANTINE = ["quarantine", "issue:o/r/1", "since:2027-01-01", "expires:2027-01-31"]
 
 
 def _write(tmp_path, scenarios, feature_tags=()):
@@ -42,7 +46,7 @@ def test_failure_is_red_even_with_passes(tmp_path):
 
 
 def test_quarantined_failure_is_tolerated(tmp_path):
-    s = accounting.load(_write(tmp_path, [("a", "passed", []), ("b", "failed", ["quarantine"])]))
+    s = accounting.load(_write(tmp_path, [("a", "passed", []), ("b", "failed", QUARANTINE)]), TODAY)
     assert s.ok and s.tolerated_failures == 1 and s.failed == 0
 
 
@@ -58,7 +62,8 @@ def test_excluded_scenarios_never_count_as_coverage(tmp_path):
 
 def test_feature_tags_are_inherited(tmp_path):
     s = accounting.load(
-        _write(tmp_path, [("a", "passed", []), ("b", "failed", [])], feature_tags=["quarantine"])
+        _write(tmp_path, [("a", "passed", []), ("b", "failed", [])], feature_tags=QUARANTINE),
+        TODAY,
     )
     assert s.ok
 
