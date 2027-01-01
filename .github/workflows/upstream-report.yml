@@ -1,0 +1,40 @@
+# Weekly: file an issue summarising projectbluefin/testsuite changes since the last report.
+name: upstream-report
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0" # renovate: datasource=pypi depName=uv
+      - run: sudo apt-get install -y --no-install-recommends just
+
+      - name: Build report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh issue list --label upstream-report --state all --limit 20 --json body -q '.[].body' \
+            | sed -n 's/^upstream-head: *\([0-9a-f]\{7,40\}\).*/\1/p' | head -1)
+          just upstream-report "${base:-4075a2f}" > report.md
+          if grep -q '^No upstream changes' report.md; then echo "nothing new"; exit 0; fi
+          echo "HAVE_REPORT=1" >> "$GITHUB_ENV"
+
+      - name: File issue
+        if: env.HAVE_REPORT == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create upstream-report --color 5319e7 --description "Upstream Bluefin report" 2>/dev/null || true
+          gh issue create --label upstream-report \
+            --title "Upstream report $(date -u +%Y-%m-%d)" --body-file report.md
