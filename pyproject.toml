@@ -1,0 +1,24 @@
+[project]
+name = "omasuites-testsuite"
+version = "0.0.0"
+description = "Deep end-to-end behave suites for omasuites images"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["behave>=1.2.6"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
