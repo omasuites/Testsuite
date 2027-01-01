@@ -7,9 +7,8 @@ Feature: Common layer runtime
     Given the VM is booted and reachable over SSH
 
   Scenario: Root filesystem is read-only
-    When I run "findmnt -no OPTIONS /"
+    When I run "findmnt -no OPTIONS / | tr , '\n' | grep -qx ro"
     Then the command succeeds
-    And the output contains "ro"
 
   Scenario: Root is backed by composefs
     When I run "findmnt -no FSTYPE /"
@@ -46,7 +45,7 @@ Feature: Common layer runtime
     When I run "systemctl cat uupd.timer"
     Then the command succeeds
 
-  Scenario: Running image is cosign-verified
+  Scenario: bootc reports the running image
     When I run "bootc status --format=json"
     Then the command succeeds
     And the output is valid JSON
