@@ -14,6 +14,8 @@ import sys
 
 UPSTREAM = "projectbluefin/testsuite"
 SNAPSHOT = "143ce4e"  # upstream head at the 2027-01-01 research snapshot
+# Head covered by the first report (issue #8 comment). Reports start here.
+FIRST_REPORT_HEAD = "4075a2f"
 MARKER = "upstream-head:"
 
 AREAS = (
@@ -85,7 +87,7 @@ def fetch_compare(base: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
-    base = argv[1] if len(argv) > 1 else SNAPSHOT
+    base = argv[1] if len(argv) > 1 else FIRST_REPORT_HEAD
     print(render(fetch_compare(base), base))
     return 0
 
