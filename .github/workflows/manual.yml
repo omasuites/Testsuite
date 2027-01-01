@@ -1,0 +1,22 @@
+# Ad hoc run of one image against chosen suites.
+name: manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Image reference (digest preferred)
+        required: true
+      suites:
+        description: Space-separated suites
+        default: smoke
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    with:
+      image: ${{ inputs.image }}
+      suites: ${{ inputs.suites }}

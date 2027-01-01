@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "lockFileMaintenance": { "enabled": true },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Versions annotated with '# renovate: datasource=... depName=...'",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/", "/^Justfile$/"],
+      "matchStrings": [
+        "(?<currentValue>[\\w.+-]+)\"? # renovate: datasource=(?<datasource>[\\w-]+) depName=(?<depName>[^\\s]+)"
+      ]
+    }
+  ]
+}
