@@ -74,6 +74,24 @@ class SSHClient:
         ]  # fmt: skip
         return subprocess.run(argv, capture_output=True).returncode == 0
 
+    def boot_id(self) -> str | None:
+        r = self.run("cat /proc/sys/kernel/random/boot_id", timeout=15)
+        return r.stdout.strip() if r.ok and r.stdout.strip() else None
+
+    def reboot(self, timeout: float = 600, interval: float = 5) -> str:
+        """Reboot the guest and return the new boot id once SSH answers from a new boot."""
+        before = self.boot_id()
+        if before is None:
+            raise RuntimeError("cannot read boot id before reboot")
+        self.run("systemctl reboot", timeout=15)  # the connection usually drops
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            time.sleep(interval)
+            after = self.boot_id()
+            if after and after != before:
+                return after
+        raise TimeoutError(f"guest did not come back from a new boot within {timeout}s")
+
     def wait_until_reachable(self, timeout: float = 300, interval: float = 5) -> None:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
