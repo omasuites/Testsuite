@@ -1,37 +1,50 @@
 @pending
 Feature: bootc lifecycle on composefs
   Upgrade, rollback and rebase are proven with OVMF firmware boot, never direct-kernel boot.
-  Pending until a second real digest exists to upgrade to.
+  Pending until a second real digest exists: set TESTSUITE_UPGRADE_IMAGE (and
+  TESTSUITE_REBASE_IMAGE for the rebase scenario).
 
   Background:
     Given the VM is booted and reachable over SSH
+    And the deployment is settled
 
-  Scenario: Deployment is settled and composefs-backed
-    When I run "bootc status --format=json"
-    Then the command succeeds
-    And the output is valid JSON
+  Scenario: Fresh install is clean and composefs-backed
+    Then the booted deployment uses the composefs backend
+    And nothing is staged
 
-  Scenario: Upgrade stages a new deployment
-    When I run "bootc upgrade"
-    Then the command succeeds
+  Scenario: Upgrade stages, reboots and lands on the staged digest
+    Given nothing is staged
+    And I record the booted digest as "original"
+    When I stage the upgrade image
+    Then the staged digest differs from "original"
+    And I record the staged digest as "upgrade"
+    When I reboot the VM
+    Then the booted digest equals "upgrade"
 
-  Scenario: Update check runs without staging
-    When I run "bootc upgrade --check"
-    Then the command succeeds
+  Scenario: Rollback returns to the original digest
+    Given I record the booted digest as "original"
+    When I stage the upgrade image
+    And I reboot the VM
+    And I queue a rollback
+    And I reboot the VM
+    Then the booted digest equals "original"
 
-  Scenario: Rollback queues the previous deployment
-    When I run "bootc rollback"
-    Then the command succeeds
+  Scenario: /etc survives an upgrade
+    Given I record the booted digest as "original"
+    When I write the sentinel "kept" to /etc/testsuite-sentinel
+    And I stage the upgrade image
+    And I reboot the VM
+    Then the booted digest differs from "original"
+    And /etc/testsuite-sentinel still contains "kept"
 
-  Scenario: Rebase switches image reference
-    When I run "bootc switch --help"
-    Then the command succeeds
+  Scenario: A failed update leaves the booted deployment untouched
+    Given I record the booted digest as "original"
+    When I stage an upgrade that cannot be fetched
+    Then nothing is staged after the failed update
+    And the booted digest equals "original"
 
-  # Update-failure handling (a failed update leaves the booted deployment untouched) also needs steps.
-  # Needs dedicated steps before the @pending tag can be dropped:
-  #   - wait for the deployment to settle before mutating state (settled-deployment barrier)
-  #   - capture the active digest, reboot, and assert active == staged (upgrade)
-  #   - reboot again and assert active == original digest (rollback)
-  #   - write a sentinel in /etc, upgrade, assert it survives and the digest changed
-  #   - rebase between variants/channels where supported
-  # Reboot handling needs a VM.reboot() helper in tests/shared/qemu.py.
+  Scenario: Rebase moves to another variant or channel
+    Given I record the booted digest as "original"
+    When I stage the rebase image
+    And I reboot the VM
+    Then the booted digest differs from "original"
