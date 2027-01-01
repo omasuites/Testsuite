@@ -31,3 +31,7 @@ e2e suite: sync
       TESTSUITE_ARTIFACTS=artifacts/{{suite}} \
       uv run behave tests/{{suite}}/features -f json.pretty -o artifacts/{{suite}}/results.json || true
     uv run python -m shared.accounting artifacts/{{suite}}/results.json | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+# Print the upstream projectbluefin/testsuite report body since <base> (default: research snapshot)
+upstream-report base="143ce4e": sync
+    uv run python -m shared.upstream_report {{base}}
